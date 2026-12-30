@@ -1,0 +1,1 @@
+import"./Silk-Zv-iIaY5.js";import{t as e}from"./framed-KwW8CJi9.js";e({title:`Netflix Clone`,src:`https://wip.d1yltev9l2fyvb.amplifyapp.com/movies`,min:490,lead:`Browse real movies, search for one and open its details.`,tries:[`Search for a movie`,`Open its details`,`Sort by rating`]});

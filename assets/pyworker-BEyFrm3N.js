@@ -1,0 +1,4 @@
+{let e=`https://cdn.jsdelivr.net/pyodide/v0.29.5/full/`,t,n=()=>t??=(async()=>{let[{loadPyodide:t},n]=await Promise.all([import(
+/* @vite-ignore */
+e+`pyodide.mjs`),fetch(`/original/cpu-scheduler.py`).then(e=>{if(!e.ok)throw Error(String(e.status));return e.text()})]);return{py:await t({indexURL:e}),code:n}})().catch(e=>{throw t=void 0,e});n().catch(()=>{});let r=0;onmessage=async({data:e})=>{r=e.id;try{let{py:t,code:i}=await n();if(await new Promise(e=>setTimeout(e)),e.id!==r)return;let a=[],o=performance.now();t.setStdin({stdin:()=>String(e.time)}),t.setStdout({batched:e=>a.push(e)});let s=t.toPy({__name__:`__main__`});try{t.runPython(i,{globals:s})}finally{s.destroy()}postMessage({id:e.id,text:a.join(`
+`),ms:Math.max(1,Math.round(performance.now()-o))})}catch{postMessage({id:e.id,error:!0})}}}

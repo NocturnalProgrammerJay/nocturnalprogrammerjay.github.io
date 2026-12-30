@@ -1,0 +1,90 @@
+<?php
+
+require_once "config.php";
+
+/**
+ * This class is used to represent the data in the database
+ * and to perform database operations.
+ */
+abstract class BaseModel
+{
+  private static $connection = null;
+
+  /**
+   * This function is used to retrieve the database connection object.
+   *
+   * If the connection has not been established yet, it will be created
+   * the first time that this function is called.
+   */
+  private static function getOrSetConnection()
+  {
+    $config = Config::getConfig();
+
+    // If the connection is not set, set it.
+    if (!isset(self::$connection))
+      {
+      // Was MySQL. SQLite lets the same code run inside the visitor's browser.
+      self::$connection = new PDO("sqlite:$config->databaseName");
+      self::$connection->exec("CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, content TEXT)");
+    }
+
+    return self::$connection;
+  }
+
+  /**
+   * The unique identifier for this specific record on the database.
+   */
+  public $id;
+
+  /**
+   * Get a specific record from the database.
+   */
+  static function getRecord($id)
+  {
+    $connection = BaseModel::getOrSetConnection();
+    $query = $connection->prepare("SELECT * FROM notes WHERE id=:id");
+
+    // NOTE: We use 'bindValue' instead of string interpolation (putting a
+    // variable inside a string) to fill up the 'id' in the query, and
+    // also to avoid possible SQL injection attacks.
+    $result = $query->execute(['id' => $id]);
+    return $result;
+  }
+
+  /**
+   * Get all the records from the database.
+   */
+  static function allRecords()
+  {
+    $connection = BaseModel::getOrSetConnection();
+    $query = $connection->prepare("SELECT * FROM notes");
+    $query->execute();
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  static function addRecord($title, $content)
+  {
+    $connection = BaseModel::getOrSetConnection();
+    $query = $connection->prepare("INSERT INTO notes (title, content) VALUES (:title, :content)");
+    $result = $query->execute(['title' => $title, 'content' => $content]);
+    return $result;
+  }
+
+  static function modRecord($id, $content)
+  {
+    $connection = BaseModel::getOrSetConnection();
+    $query = $connection->prepare("UPDATE notes SET content=:content WHERE id=:id");
+    $result = $query->execute(['id' => $id, 'content' => $content]);
+    return $result;
+  }
+
+  static function delRecord($id, $entryNum)
+  {
+    if ($entryNum == $id) {
+      $connection = BaseModel::getOrSetConnection();
+      $query = $connection->prepare("DELETE FROM notes WHERE id=:id");
+      $result = $query->execute(['id' => $id]);
+      return $result;
+    }
+  }
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Note Taking App</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 28px 18px 40px; display: flex; flex-direction: column; align-items: center; font: 17px/1.45 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff; background: radial-gradient(circle at 50% 20%, #1f66c9, #002a66 75%) fixed; }
+  .content-wrapper { width: 100%; max-width: 460px; text-align: center; }
+  .fau-logo { width: 190px; max-width: 60%; height: auto; margin-bottom: 16px; user-select: none; }
+  h1 { font-size: 26px; margin: 0 0 16px; }
+  label { display: block; text-align: left; font-weight: 600; margin-bottom: 10px; }
+  input, textarea { display: block; width: 100%; margin-top: 4px; font: inherit; color: #10203a; background: #fff; border: 2px solid #001a40; border-bottom-width: 4px; border-radius: 6px; padding: 10px 12px; }
+  textarea { height: 5.4rem; resize: vertical; }
+  button { font: inherit; font-weight: 600; min-height: 44px; border-radius: 6px; border: 1px solid #001a40; border-bottom-width: 3px; padding: 6px 16px; cursor: pointer; color: #10203a; transition: transform .05s ease; }
+  button:active { transform: scale(.95) translateY(2px); }
+  button:disabled { opacity: .6; cursor: default; }
+  :focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+  .green { background: #2ed573; } .yellow { background: #ffd43b; } .orange { background: #ff9f43; } .red { background: #ff8a94; }
+  .button-group { display: flex; gap: 10px; justify-content: center; margin: 14px 0 22px; }
+  #status { min-height: 1.5em; margin: 0 0 12px; }
+  .note { text-align: left; border-radius: 10px; border: 1px solid #001a40; border-bottom-width: 3px; padding: 14px 16px; margin-bottom: 12px; background: #00306699; box-shadow: 0 6px 24px #00204d; }
+  .note-title { font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+  .note-content { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .options { display: flex; gap: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="content-wrapper">
+    <img class="fau-logo" src="owls.png" alt="Florida Atlantic Owls" draggable="false" width="330" height="212">
+    <h1>Note Taking App</h1>
+    <form id="form">
+      <label>Title<input id="title" maxlength="60" required></label>
+      <label>Note<textarea id="input" maxlength="500" required placeholder="Type your note's content here..."></textarea></label>
+      <div class="button-group">
+        <button class="yellow" id="post">Post</button>
+        <button class="green" type="button" id="get">Fetch all notes</button>
+      </div>
+    </form>
+    <p id="status" role="status">Starting PHP…</p>
+    <div id="notes-list"></div>
+  </div>
+<script type="module">
+  import './server.js';
+  const BACKEND = 'api/notes';
+  const $ = id => document.getElementById(id), $list = $('notes-list'), $status = $('status');
+  const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
+
+  // Ask the backend for something, and show a message if it fails.
+  async function ask(method, data) {
+    try {
+      const response = await fetch(BACKEND, { method, ...(data && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }) });
+      const answer = await response.json();
+      if (!response.ok) throw new Error(answer.message);
+      $status.textContent = '';
+      return answer;
+    } catch (error) {
+      console.error(error);
+      $status.textContent = 'That didn’t work. Please try again.';
+      return null;
+    }
+  }
+
+  async function getAll() {
+    const notes = await ask('GET');
+    if (!notes) return;
+    $list.replaceChildren(...notes.map(show));
+    if (!notes.length) $status.textContent = 'There are no notes stored.';
+  }
+
+  function show(note) {
+    const $note = make('article', 'note', ''), $content = make('p', 'note-content', note.content), $options = make('div', 'options', '');
+    const $edit = make('button', 'orange', 'Edit'), $delete = make('button', 'red', 'Delete');
+    $edit.setAttribute('aria-label', `Edit ${note.title}`); $delete.setAttribute('aria-label', `Delete ${note.title}`);
+    $delete.onclick = async () => { $delete.disabled = true; if (await ask('DEL', { id: note.id, content: note.id })) getAll(); else $delete.disabled = false; };
+    $edit.onclick = () => {
+      const $box = make('textarea', '', ''), $save = make('button', 'green', 'Save'), $cancel = make('button', '', 'Cancel');
+      $box.value = note.content; $box.maxLength = 500; $box.setAttribute('aria-label', `New text for ${note.title}`);
+      $save.onclick = async () => { if ($box.value.trim() && await ask('PUT', { id: note.id, content: $box.value.trim() })) getAll(); };
+      $cancel.onclick = () => $note.replaceWith(show(note));
+      $content.replaceWith($box); $options.replaceChildren($save, $cancel); $box.focus();
+    };
+    $options.append($edit, $delete);
+    $note.append(make('p', 'note-title', `${note.id}. ${note.title}`), $content, $options);
+    return $note;
+  }
+
+  $('get').onclick = getAll;
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    const title = $('title').value.trim(), content = $('input').value.trim();
+    if (!title || !content) return;
+    $('post').disabled = true;
+    if (await ask('POST', { title, content })) { e.target.reset(); await getAll(); }
+    $('post').disabled = false;
+  };
+  getAll();
+</script>
+</body>
+</html>

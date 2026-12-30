@@ -1,0 +1,1 @@
+import"./Silk-Dc1vyi4s.js";import{t as e}from"./framed-DJuDp-1s.js";e({title:`Mapty`,src:`./mapty-app/index.html`,allow:`geolocation`,lead:`Click a spot on the map to log a run or a bike ride.`,tries:[`Click the map`,`Save a run`,`Click it in the list`]});

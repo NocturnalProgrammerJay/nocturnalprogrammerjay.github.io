@@ -1,0 +1,1 @@
+import"./Silk-Dc1vyi4s.js";import{t as e}from"./framed-DJuDp-1s.js";e({title:`Forkify`,src:`./forkify-app/index.html`,lead:`Search real recipes, change the servings and bookmark the ones you like.`,tries:[`Search for pizza`,`Change the servings`,`Bookmark a recipe`]});

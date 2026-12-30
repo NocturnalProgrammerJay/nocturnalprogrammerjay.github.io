@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/scoop-demo/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+
+  <!-- Primary SEO -->
+  <meta name="robots" content="noindex">
+  <title>Scoop — Apartment Returns Made Easy</title>
+  <meta name="description" content="Scoop makes returning online shopping simple. Print your label, bag your item, drop it in the Scoop bin. We handle the rest.">
+  <meta name="keywords" content="apartment returns, online shopping returns, return labels, scoop returns sunnyvale">
+  <meta name="author" content="Scoop">
+  <meta name="theme-color" content="#F57C00">
+
+  <!-- Open Graph -->
+  <!-- Twitter Card -->
+  <!-- PWA / iOS -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scoop">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Google fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset ───────────────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ── Page chrome ─────────────────────────────────────────────────────── */
+    html, body {
+      height: 100%;
+      background: #0D0D0D;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* ── Desktop shell: center the app in a phone-width column ──────────── */
+    /* On screens wider than 480px we show the app inside a centered card    */
+    /* so it doesn't stretch unreadably across a 1440px monitor.             */
+    #app-shell {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background: #0D0D0D;
+    }
+
+    /* The Flutter canvas itself */
+    #app-shell > flt-glass-pane,
+    #app-shell > flutter-view,
+    body > flt-glass-pane,
+    body > flutter-view {
+      
+      width: 100% !important;
+      /* On mobile: full height. On desktop: card with shadow */
+    }
+
+    @media (min-width: 99999px) {
+      body { background: #1a1a1a; }
+      #app-shell {
+        align-items: center;
+        min-height: 100vh;
+        padding: 24px 0;
+      }
+      #app-shell > flt-glass-pane,
+      #app-shell > flutter-view,
+      body > flt-glass-pane,
+      body > flutter-view {
+        height: min(900px, 96vh) !important;
+        border-radius: 32px !important;
+        overflow: hidden !important;
+        box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06) !important;
+      }
+      /* Side gutter branding on large screens */
+      #desktop-brand {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-right: 60px;
+        max-width: 360px;
+        gap: 24px;
+      }
+    }
+    @media (max-width: 480px) {
+      #desktop-brand { display: none !important; }
+    }
+
+    /* ── Wide desktop: full-viewport web app (≥ 900px) ──────────────────── */
+    /* At this width Flutter switches to the full WebApp UI, so we drop      */
+    /* the phone-card chrome and let the canvas fill the whole browser.      */
+    @media (min-width: 99999px) {
+      html, body {
+        background: #F5F5F5 !important;
+        overflow: hidden !important;   /* Flutter handles its own scroll */
+      }
+
+      #app-shell {
+        display: block !important;    /* no flex centering at this width */
+        width: 100vw !important;
+        min-height: 100vh !important;
+        padding: 0 !important;
+        background: transparent !important;
+      }
+
+      #desktop-brand { display: none !important; }
+
+      /* Flutter renders flt-glass-pane directly inside <body>, not #app-shell.
+         Force it to cover the entire viewport with no border-radius / shadow. */
+      flt-glass-pane,
+      flutter-view,
+      #app-shell > flt-glass-pane,
+      #app-shell > flutter-view,
+      body > flt-glass-pane,
+      body > flutter-view {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        max-width: 100vw !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+    }
+
+    /* ── Desktop side brand panel ────────────────────────────────────────── */
+    #desktop-brand {
+      display: none;
+      color: white;
+    }
+    #desktop-brand .brand-logo {
+      font-size: 40px;
+      font-weight: 800;
+      color: #F57C00;
+      letter-spacing: -1.5px;
+    }
+    #desktop-brand .brand-tagline {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: rgba(255,255,255,0.92);
+    }
+    #desktop-brand .brand-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    #desktop-brand .brand-step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 15px;
+      color: rgba(255,255,255,0.75);
+    }
+    #desktop-brand .brand-step .icon {
+      width: 36px; height: 36px;
+      background: rgba(245,124,0,0.15);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    #desktop-brand .brand-note {
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      line-height: 1.5;
+    }
+
+    /* ── Loading screen ──────────────────────────────────────────────────── */
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: #0D0D0D;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      z-index: 9999;
+      transition: opacity 0.4s ease;
+    }
+    #loading.hidden { opacity: 0; pointer-events: none; }
+    #loading .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    #loading .logo-text {
+      font-size: 38px;
+      font-weight: 800;
+      color: #F57C00;
+      letter-spacing: -1.5px;
+    }
+    #loading .logo-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+    #loading .spinner-ring {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(245,124,0,0.18);
+      border-top-color: #F57C00;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+
+</head>
+<body>
+  <!-- Loading screen — shown while Flutter engine boots (~1-2s) -->
+  <div id="loading">
+    <div class="logo-wrap">
+      <div class="logo-text">scoop</div>
+      <div class="logo-sub">Returns made easy</div>
+    </div>
+    <div class="spinner-ring"></div>
+  </div>
+
+  <!-- Desktop: side brand + centered app column -->
+  <div id="app-shell">
+    <div id="desktop-brand">
+      <div class="brand-logo">scoop</div>
+      <div class="brand-tagline">Apartment returns,<br>handled for you.</div>
+      <div class="brand-steps">
+        <div class="brand-step">
+          <div class="icon">&#x1F4F8;</div>
+          <span>Upload your return label in the app</span>
+        </div>
+        <div class="brand-step">
+          <div class="icon">&#x1F5C3;</div>
+          <span>Print &amp; drop in the Scoop bin</span>
+        </div>
+        <div class="brand-step">
+          <div class="icon">&#x1F69A;</div>
+          <span>We pick up &amp; drop at the carrier</span>
+        </div>
+      </div>
+      <div class="brand-note">
+        Available at select apartment buildings in Sunnyvale, CA.<br>
+        First return is on us.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window._hideScoopLoader = function () {
+      const loader = document.getElementById('loading');
+      if (loader) {
+        loader.classList.add('hidden');
+        setTimeout(() => loader.remove(), 500);
+      }
+    };
+
+    // Register the listener before Flutter bootstrap loads. With `async`
+    // bootstrap on a fast local dev server, Flutter can emit first-frame
+    // before a later inline listener is attached, leaving the loader stuck.
+    window.addEventListener('flutter-first-frame', window._hideScoopLoader);
+
+    // Extra fallback: once Flutter inserts its root view into the DOM,
+    // remove the static loader even if the first-frame event was missed.
+    const loaderObserver = new MutationObserver(function () {
+      const flutterView =
+        document.querySelector('flt-glass-pane') ||
+        document.querySelector('flutter-view') ||
+        document.querySelector('flt-scene-host');
+      if (flutterView) {
+        window._hideScoopLoader();
+        loaderObserver.disconnect();
+      }
+    });
+    loaderObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
+
